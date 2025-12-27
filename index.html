@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>日系手帳行程表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #F7F4EB;
+            /* 點狀手帳背景紋理 */
+            background-image: radial-gradient(#E0E5D5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .soft-shadow {
+            box-shadow: 4px 4px 0px #E0E5D5;
+        }
+
+        .banner-mask {
+            height: 250px;
+            background: url('https://images.unsplash.com/photo-1528459801416-a7e9927967a8?auto=format&fit=crop&q=80&w=1920&h=400') center/cover;
+        }
+
+        .content-card {
+            margin-top: -30px; /* 負邊距創造圓弧重疊感 */
+            border-radius: 30px 30px 0 0;
+        }
+
+        /* 隱藏捲動條但保留功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen pb-24">
+    <header class="relative banner-mask w-full">
+        <div class="absolute inset-0 bg-black/10"></div>
+    </header>
+
+    <main class="relative z-10 bg-[#F7F4EB] content-card px-5 pt-8">
+        <div class="flex justify-between items-end mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-[#5C5B57]">我的京都散策</h1>
+                <p class="text-[#8E8D8A] text-sm italic">2025.12.27 Saturday</p>
+            </div>
+            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center soft-shadow">
+                <span class="text-2xl">🗓️</span>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div v-for="(item, index) in schedule" :key="index" 
+                 class="bg-white p-4 rounded-2xl border border-[#EAE7DC] soft-shadow active:scale-[0.98] transition-all">
+                <div class="flex items-start gap-4">
+                    <div class="bg-[#E0E5D5] text-[#5C5B57] px-3 py-1 rounded-full text-xs font-bold">
+                        {{ item.time }}
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-[#5C5B57] mb-1">{{ item.title }}</h3>
+                        <p class="text-xs text-[#8E8D8A] mb-3">{{ item.desc }}</p>
+                        
+                        <div class="flex gap-2">
+                            <button @click="openMap(item.location)" 
+                                    class="flex-1 bg-[#D4E2D4] text-[#4A5D4A] py-2 rounded-xl text-xs font-bold active:scale-95 transition-transform flex items-center justify-center gap-1">
+                                📍 查看地圖
+                            </button>
+                            <button @click="startNav(item.location)" 
+                                    class="flex-1 bg-[#BFD7EA] text-[#4A5D70] py-2 rounded-xl text-xs font-bold active:scale-95 transition-transform flex items-center justify-center gap-1">
+                                🚗 開始導航
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white/80 backdrop-blur-md h-16 rounded-3xl border border-[#EAE7DC] soft-shadow flex items-center justify-around px-6 z-50">
+        <button class="flex flex-col items-center text-[#5C5B57] active:scale-90 transition-transform">
+            <span class="text-xl">🏠</span>
+            <span class="text-[10px] font-bold">首頁</span>
+        </button>
+        <button class="flex flex-col items-center text-[#8E8D8A] active:scale-90 transition-transform">
+            <span class="text-xl">🎨</span>
+            <span class="text-[10px] font-bold">手帳</span>
+        </button>
+        <div class="w-12 h-12 bg-[#5C5B57] rounded-full -mt-10 flex items-center justify-center shadow-lg active:scale-90 transition-all">
+            <span class="text-white text-2xl">+</span>
+        </div>
+        <button class="flex flex-col items-center text-[#8E8D8A] active:scale-90 transition-transform">
+            <span class="text-xl">🗾</span>
+            <span class="text-[10px] font-bold">景點</span>
+        </button>
+        <button class="flex flex-col items-center text-[#8E8D8A] active:scale-90 transition-transform">
+            <span class="text-xl">⚙️</span>
+            <span class="text-[10px] font-bold">設定</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+        setup() {
+            const schedule = ref([
+                { time: '09:00', title: '清水寺參拜', desc: '感受古都早晨的寧靜氛圍與木造建築之美。', location: '清水寺' },
+                { time: '12:30', title: '祗園豆腐料理', desc: '品嚐道地的京豆腐午餐，體驗極致清爽。', location: '祇園' },
+                { time: '15:00', title: '伏見稻荷大社', desc: '千本鳥居散策，拍攝經典的朱紅隧道。', location: '伏見稻荷大社' }
+            ]);
+
+            const openMap = (loc) => {
+                window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}`, '_blank');
+            };
+
+            const startNav = (loc) => {
+                // 自動判斷手機系統啟動導航
+                window.open(`google.navigation:q=${encodeURIComponent(loc)}`, '_blank');
+            };
+
+            return { schedule, openMap, startNav };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
